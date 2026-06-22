@@ -1,133 +1,171 @@
-[Gelbeseiten De Scraper](https://apify.com/santamaria-automations/gelbeseiten-de-scraper?fpr=data)
+[Gelbeseiten De Scraper](https://apify.com/fatihtahta/gelbeseiten-de-scraper?fpr=data)
 
-Scrape business data from [Gelbe Seiten](https://www.gelbeseiten.de) (German Yellow Pages), one of Germany's largest business directories with millions of listings across all industries and regions.
+# GelbeSeiten.de Scraper | German Business Leads on Demand
 
-## What data can you extract?
+**Slug:** `gelbeseiten-de-scraper`
 
-For each business listing, the scraper extracts:
+**Price:** See Apify Store listing for current pricing.
 
-- **Business name** and categories
-- **Phone number**, fax, and email
-- **Full address** with street, postal code, and city
-- **Website URL**
-- **GPS coordinates** (latitude/longitude)
-- **Opening hours**
-- **Ratings and review counts** (from golocal.de integration)
-- **Logo image URL**
+Turn any **GelbeSeiten.de** results page into a ready-to-use dataset of German businesses. Feed the actor a search URL—such as “Ärzte in Berlin” or “Autowerkstatt Hamburg”—and receive clean profiles with contacts, locations, and ratings that plug straight into your CRM, research stack, or analytics workflow.
 
-## Use with AI Agents (MCP)
+---
 
-Connect this actor to any MCP-compatible AI client — Claude Desktop, Claude.ai, Cursor, VS Code, LangChain, LlamaIndex, or custom agents.
+## 💡 Why Scrape GelbeSeiten.de?
 
-**Apify MCP server URL:**
+Germany’s flagship directory is packed with verified local listings. Scraping it unlocks:
 
-```
-https://mcp.apify.com?tools=santamaria-automations/gelbeseiten-de-scraper
-```
+- **Sales & Outreach** – Build laser-focused lead lists, complete with phone numbers, websites, and inquiry links.
+- **Territory Planning** – Map coverage by city, district, or postal code to spot gaps and opportunities.
+- **Competitive Benchmarking** – Track who dominates key categories, their ratings, and promotional badges.
+- **Store & Partner Discovery** – Aggregate branch info or find service partners aligned with your brand.
 
-**Example prompt once connected:**
+---
 
-> "Use `gelbeseiten-de-scraper` to scrape company data from gelbeseiten de. Return results as a table."
+## 🚀 Highlights
 
-Clients that support dynamic tool discovery (Claude.ai, VS Code) will receive the full input schema automatically via `add-actor`.
+- **Rich business cards** – Names, categories, badges, descriptions, and profile URLs for every result.
+- **Contact-ready details** – Phone numbers, call links, websites, and email inquiry pages when shown.
+- **Location clarity** – Structured street addresses, postal codes, districts, map links, and distance hints.
+- **Open-status snapshots** – Quick “open now” cues and schedule snippets directly from the listing card.
+- **Review signals** – Average rating, total review count, and labels to prioritize prospects with social proof.
+- **Full pagination** – Automatically follows the “Load more” flow until your `maxResults` limit is reached.
 
-## How to use
+---
 
-### Option 1: Search URL
+## 📊 Data You Receive
 
-Paste a Gelbe Seiten search URL directly:
+Each saved item can contain:
+
+### Identity & Source
+
+- `name`
+- `detailUrl`
+- `sourceUrl`
+- `participantId`, `listingId`, `realId`, `classes[]`
+
+### Categories & Messaging
+
+- `primaryCategory`
+- `categories[]`
+- `badges[]`
+- `description`
+
+### Location & Directions
+
+- `address.streetAddress`
+- `address.postalCode`
+- `address.city`
+- `address.district`
+- `address.locality`
+- `address.distance`
+- `address.mapUrl`
+
+### Availability & Reputation
+
+- `openingHours.status`
+- `openingHours.details`
+- `ratings.average`
+- `ratings.total`
+- `ratings.label`
+- `ratings.totalLabel`
+
+### Contact Touchpoints
+
+- `contacts.phones[]`
+- `contacts.phoneUrls[]`
+- `contacts.phoneDetailPages[]`
+- `contacts.emailUrl`
+- `contacts.website`
+
+### Media Preview
+
+- `media.image`
+- `media.srcset[]`
+- `media.alt`
+
+Export your dataset in JSON, CSV, Excel, or connect it directly to your workflows via the Apify API.
+
+---
+
+## 🧪 Example Input
 
 ```
 {
-  "searchUrls": ["https://www.gelbeseiten.de/suche/zahnarzt/muenchen"],
-  "maxResults": 100,
-  "includeDetails": true
+  "targetUrl": "https://www.gelbeseiten.de/s/steuerberater/muenchen",
+  "maxResults": 250
 }
 ```
 
-### Option 2: Search query + location
+---
 
-Provide a search term and city:
+## 📦 Example Output Item
 
 ```
 {
-  "searchQuery": "restaurant",
-  "location": "hamburg",
-  "maxResults": 50,
-  "includeDetails": true
+  "name": "Muster & Partner Steuerberatung",
+  "primaryCategory": "Steuerberater",
+  "detailUrl": "https://www.gelbeseiten.de/gsbiz/1234567890",
+  "address": {
+    "streetAddress": "Maximilianstraße 12",
+    "postalCode": "80539",
+    "city": "München",
+    "distance": {
+      "text": "0,5 km"
+    },
+    "mapUrl": "https://www.gelbeseiten.de/route/muster-partner"
+  },
+  "contacts": {
+    "phones": ["089 123456"],
+    "website": "https://www.muster-steuerberater.de"
+  },
+  "ratings": {
+    "average": 4.7,
+    "total": 23
+  },
+  "openingHours": {
+    "status": "Jetzt geöffnet"
+  },
+  "sourceUrl": "https://www.gelbeseiten.de/s/steuerberater/muenchen"
 }
 ```
 
-## Input parameters
+---
 
-| Parameter | Type | Default | Description |
-| --- | --- | --- | --- |
-| `searchUrls` | array | - | Gelbe Seiten search result URLs |
-| `searchQuery` | string | - | Search keyword (used if searchUrls is empty) |
-| `location` | string | `berlin` | City or region name |
-| `maxResults` | integer | `100` | Maximum businesses to scrape (1-10,000) |
-| `includeDetails` | boolean | `true` | Fetch detail pages for full data (coordinates, hours, etc.) |
-| `proxyConfiguration` | object | Apify proxy | Proxy settings |
+## 📥 Input Fields
 
-## Output example
+- `targetUrl` *(string, required)* – Any GelbeSeiten search or category URL (e.g., `https://www.gelbeseiten.de/s/friseur/berlin`).
+- `maxResults` *(number, optional; default `50000`)* – Maximum listings to capture (1–1,000,000).
 
-```
-{
-  "id": "76c6287c-fd53-42c9-b378-6ead68a639ad",
-  "name": "GFAD Softwarehaus GmbH",
-  "website": "https://itservice.gfad.de/",
-  "phone": "030 26 91 11",
-  "email": "info@gfad.de",
-  "address": "Huttenstr. 34 -35, 10553 Berlin",
-  "city": "Berlin",
-  "postal_code": "10553",
-  "country": "Germany",
-  "country_code": "DE",
-  "latitude": 52.529408,
-  "longitude": 13.314976,
-  "categories": ["Software"],
-  "opening_hours": ["Mo-Fr 09:00-18:00"],
-  "rating": 4.5,
-  "review_count": 12,
-  "source_url": "https://www.gelbeseiten.de/gsbiz/76c6287c-fd53-42c9-b378-6ead68a639ad",
-  "source_platform": "gelbeseiten.de",
-  "scraped_at": "2026-03-26T10:00:00Z"
-}
-```
+> Tip: Start with a smaller `maxResults` to validate your filter before scaling up.
 
-## Performance
+---
 
-- **Memory**: 128 MB (Go binary with TLS fingerprinting)
-- **Speed**: ~50 businesses/page, ~1.5s delay between requests
-- **SERP only mode**: Set `includeDetails: false` for faster scraping with basic data
-- **Detail mode**: Full data including coordinates, opening hours, fax, and categories
+## 🛠️ How to Run
 
-## Tips
+1. Open **GelbeSeiten.de Scraper** in Apify and click **Try actor**.
+2. Paste your target URL and adjust `maxResults` if needed.
+3. Hit **Start** and let the run finish.
+4. Download the dataset from **Storage → Dataset** or pull it through the Apify API.
 
-- Use German search terms for best results (e.g., "Zahnarzt" instead of "dentist")
-- Location names work in German (e.g., "Muenchen", "Koeln", "Nuernberg")
-- Datacenter proxy works well -- no residential proxy needed
-- The scraper extracts email from embedded chat widget data, even when not visually displayed
+---
 
-## Related Actors
+## 💼 Ideal For
 
-**DACH Business Directories**
+- Sales teams enriching outbound call lists.
+- Agencies mapping service providers in German cities.
+- Market analysts comparing local ratings and presence.
+- Operations teams consolidating branch directories.
 
-- [wlw.de Scraper](https://apify.com/santamaria-automations/wlw-de-scraper) -- German B2B supplier directory
-- [Das Oertliche Scraper](https://apify.com/santamaria-automations/dasoertliche-de-scraper) -- German phone directory
-- [Herold.at Scraper](https://apify.com/santamaria-automations/herold-at-scraper) -- Austrian Yellow Pages
-- [FirmenABC.at Scraper](https://apify.com/santamaria-automations/firmenabc-at-scraper) -- Austrian business directory
-- [search.ch Scraper](https://apify.com/santamaria-automations/search-ch-scraper) -- Swiss business directory
-- [Europages Scraper](https://apify.com/santamaria-automations/europages-scraper) -- 30+ European countries
+---
 
-**Swiss Company Data**
+## ⚖️ Responsible Use
 
-- [Zefix.ch Scraper](https://apify.com/santamaria-automations/zefix-ch-scraper) -- Official Swiss commercial register
-- [Moneyhouse.ch Scraper](https://apify.com/santamaria-automations/moneyhouse-ch-scraper) -- Swiss company registry
+The actor collects publicly accessible business information from GelbeSeiten.de. Ensure your use complies with applicable laws (GDPR/CCPA, etc.), GelbeSeiten terms, and best practices for respectful outreach.
 
-**Enrich your leads**
+---
 
-- [Website Email & Phone Scraper](https://apify.com/santamaria-automations/website-email-scraper) -- Extract emails and phones from company websites
-- [Website Contact Extractor](https://apify.com/santamaria-automations/website-contact-extractor) -- Extract team members and decision-makers
-- [Google Maps Scraper](https://apify.com/santamaria-automations/google-maps-scraper) -- Find businesses by location
-- [Trustpilot Reviews Scraper](https://apify.com/santamaria-automations/trustpilot-scraper) -- Get company reviews and ratings
+## ❓ Need Help?
+
+Questions or custom data needs? Reach out through the actor’s **Issues** tab in Apify—support typically replies within one business day.
+
+Viel Erfolg!
